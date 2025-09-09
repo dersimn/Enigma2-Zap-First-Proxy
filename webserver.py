@@ -45,7 +45,7 @@ class ZapHandler(BaseHTTPRequestHandler):
             content = r.text.replace(old_prefix, new_prefix)
 
             self.send_response(200)
-            self.send_header("Content-Type", "application/text")
+            self.send_header("Content-Type", "audio/x-mpegurl")
             self.send_header("Content-Disposition", "attachment; filename=\"sat.m3u\"")
             self.end_headers()
             self.wfile.write(content.encode("utf-8"))
