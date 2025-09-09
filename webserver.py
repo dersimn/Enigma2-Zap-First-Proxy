@@ -4,8 +4,6 @@ import urlparse
 import requests
 import time
 
-BOX_HOST = "10.8.1.10"   # IP of your Enigma2 box
-
 class ZapHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         parsed = urlparse.urlparse(self.path)
@@ -18,8 +16,18 @@ class ZapHandler(BaseHTTPRequestHandler):
             self.wfile.write("Missing ref parameter")
             return
 
+        # --- get box IP from Host header of the request ---
+        host_header = self.headers.get("Host")  # e.g. "10.8.1.10:8042"
+        if not host_header:
+            self.send_response(400)
+            self.end_headers()
+            self.wfile.write("Missing Host header")
+            return
+
+        box_ip = host_header.split(":")[0]
+
         # 1) Zap first
-        zap_url = "http://%s/web/zap?sRef=%s" % (BOX_HOST, ref)
+        zap_url = "http://%s/web/zap?sRef=%s" % (box_ip, ref)
         try:
             requests.get(zap_url, timeout=3)
         except Exception as e:
@@ -32,7 +40,7 @@ class ZapHandler(BaseHTTPRequestHandler):
         time.sleep(0.5)
 
         # 2) Redirect to stream URL
-        stream_url = "http://%s:8001/%s" % (BOX_HOST, ref)
+        stream_url = "http://%s:8001/%s" % (box_ip, ref)
         self.send_response(302)
         self.send_header("Location", stream_url)
         self.end_headers()
