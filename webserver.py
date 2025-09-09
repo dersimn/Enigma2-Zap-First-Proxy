@@ -5,7 +5,7 @@ import requests
 import urllib
 
 # Bouquet reference to fetch when no ?ref is given
-BOUQUET_REF = "1:7:1:0:0:0:0:0:0:0:FROM BOUQUET \"userbouquet.favourites.tv\" ORDER BY bouquet"
+BOUQUET_REF = "1%3A7%3A1%3A0%3A0%3A0%3A0%3A0%3A0%3A0%3AFROM%20BOUQUET%20%22userbouquet.favourites.tv%22%20ORDER%20BY%20bouquet"
 
 class ZapHandler(BaseHTTPRequestHandler):
     def do_GET(self):
@@ -24,8 +24,7 @@ class ZapHandler(BaseHTTPRequestHandler):
 
         if not ref:
             # No ref -> serve rewritten bouquet M3U
-            bRef_q = urllib.quote(BOUQUET_REF, safe="")
-            m3u_url = "http://%s/web/services.m3u?bRef=%s" % (box_ip, bRef_q)
+            m3u_url = "http://%s/web/services.m3u?bRef=%s" % (box_ip, BOUQUET_REF)
             try:
                 r = requests.get(m3u_url, timeout=5)
                 if r.status_code != 200:
