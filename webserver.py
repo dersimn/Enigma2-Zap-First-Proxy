@@ -2,6 +2,7 @@
 from BaseHTTPServer import HTTPServer, BaseHTTPRequestHandler
 import urlparse
 import requests
+import urllib
 
 class ZapHandler(BaseHTTPRequestHandler):
     def do_GET(self):
@@ -26,7 +27,8 @@ class ZapHandler(BaseHTTPRequestHandler):
         box_ip = host_header.split(":")[0]
 
         # 1) Zap first (blocking until Enigma2 responds)
-        zap_url = "http://%s/web/zap?sRef=%s" % (box_ip, ref)
+        sref_q = urllib.quote(ref, safe="")  # URL-encode for query param
+        zap_url = "http://%s/web/zap?sRef=%s" % (box_ip, sref_q)
         try:
             zr = requests.get(zap_url, timeout=5)
             if zr.status_code != 200:
@@ -39,6 +41,21 @@ class ZapHandler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write("Zap request failed: %s" % e)
             return
+
+        # (Optional) quick probe: uncomment to verify stream availability
+        # try:
+        #     pr = requests.get("http://%s:8001/%s" % (box_ip, ref),
+        #                       stream=True, timeout=3)
+        #     if pr.status_code != 200:
+        #         self.send_response(502)
+        #         self.end_headers()
+        #         self.wfile.write("Stream not ready: HTTP %d" % pr.status_code)
+        #         return
+        # finally:
+        #     try:
+        #         pr.close()
+        #     except:
+        #         pass
 
         # 2) Redirect immediately to stream URL
         stream_url = "http://%s:8001/%s" % (box_ip, ref)
